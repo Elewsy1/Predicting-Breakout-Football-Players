@@ -29,7 +29,7 @@ MATCH_HISTORY = ["starts", "start_share", "club_ppg", "rating_vs_teammates",
                  "team_mean_rating", "team_rating_rank_pct",            # squad context
                  "club_lineup_coverage"]                                # line-up data quality
 CATEGORICAL = ["league", "position"]
-# Engineered but kept out of every set: they mostly encode EA's update calendar (D02-8).
+# Engineered but kept out of every set: they mostly encode EA's update calendar (see notebook 02).
 EXCLUDED_ENGINEERED = ["n_rating_updates_1y", "rating_age_days"]
 NEVER_FEATURES = ["horizon_days", "position_missing"]
 
@@ -109,7 +109,7 @@ def build_feature_table(cleaned: pd.DataFrame | None = None) -> pd.DataFrame:
 
 
 def load_feature_table(include_incomplete: bool = False, save: bool = False) -> pd.DataFrame:
-    """Build the feature table (~5 s); `save` also writes a copy for the check-in folder."""
+    """Build the feature table (~5 s); `save` also writes a copy to data/feature_table.csv.gz."""
     t = build_feature_table(load_cleaned(include_incomplete=True))
     if save:
         t.to_csv(FEATURE_TABLE, index=False, float_format="%.7g")

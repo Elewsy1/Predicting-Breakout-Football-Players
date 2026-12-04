@@ -1,6 +1,6 @@
 # Predicting Breakout Football Players
 
-Team: Shiyan Wang, Junius, Noah Feng, Xianghe Meng · IDSC-GH 5010 Introduction to Data Science, Fall 2026
+Final project report and code. Team: Shiyan Wang, Junius, Noah Feng, Xianghe Meng · IDSC-GH 5010 Introduction to Data Science, Fall 2026
 
 Every 1 August we rank the football players who started a league match in the season that just
 ended. A scout who can only follow 10% of them should find as many "breakouts" as possible: players
@@ -14,7 +14,7 @@ ranking and about 49 for a random list.
 
 ```
 report.md                       the report (all six parts)
-slides_outline.md               plan for the presentation slides
+slides.pptx                     presentation slides (23 slides, talking points in the speaker notes)
 01_data_cleaning.ipynb          cleaning and the checks we ran
 02_exploration_features.ipynb   plots, correlations, new features
 03_modelling.ipynb              choosing the model on 2011-2013
@@ -25,33 +25,71 @@ src/                            the code the notebooks call
   features.py, eda.py           step 2: features and exploration
   modelling.py                  step 3: model selection
   evaluation.py                 step 4: final test and explanations
-data/ tables/ figures/ predictions/   outputs (rebuilt when you run the notebooks)
+data/                           cleaned data, feature table and data checks (outputs)
+tables/ figures/                result tables and figures (outputs)
+predictions/                    validation and 2014 test scores (outputs)
+requirements.txt                Python packages
 ```
+
+All outputs and the executed notebooks are included, so you can read every result (and the report)
+without running anything. Running the notebooks rebuilds the same files. The database itself is
+not included because of its size; see below.
 
 ## Getting the data
 
 The data is the European Soccer Database by Hugo Mathien on Kaggle:
-https://www.kaggle.com/datasets/hugomathien/soccer (one SQLite file, 313 MB, free account needed).
-Download and unzip it, then put `database.sqlite` in the `data/` folder. If you keep it somewhere
-else, set the environment variable `SOCCER_DB` to its path.
+https://www.kaggle.com/datasets/hugomathien/soccer (a free Kaggle account is needed).
+
+1. Download the dataset from that page and unzip it. You get one file, `database.sqlite` (313 MB).
+2. Put `database.sqlite` in the `data/` folder of this project, so the path is
+   `data/database.sqlite`.
+3. Or keep it anywhere and set the environment variable `SOCCER_DB` to its full path before you
+   start Jupyter:
+   * Windows (PowerShell): `$env:SOCCER_DB = "C:\Users\you\Downloads\database.sqlite"`
+   * Mac / Linux (Terminal): `export SOCCER_DB=/path/to/database.sqlite`
+
+The code only reads the database; it never changes it.
 
 ## Running the code
 
-Python 3.11 or newer.
+We used Python 3.13 with pandas 3.0 and scikit-learn 1.9; any Python from 3.11 should work. Open a
+terminal in this folder and create a virtual environment:
+
+Windows (PowerShell; if activation is blocked, first run
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`):
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+Mac / Linux (Terminal):
 
 ```sh
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+Then, in the same terminal (with the virtual environment still active), run the four notebooks in
+order (the same commands work on Windows and Mac):
+
+```sh
 jupyter nbconvert --to notebook --execute --inplace 01_data_cleaning.ipynb
 jupyter nbconvert --to notebook --execute --inplace 02_exploration_features.ipynb
 jupyter nbconvert --to notebook --execute --inplace 03_modelling.ipynb
 jupyter nbconvert --to notebook --execute --inplace 04_evaluation.ipynb
 ```
 
-You can also open the notebooks in Jupyter and run them from top to bottom, in this order. Each one
-reads the outputs of the one before. The whole run takes about 12 minutes on a laptop. All random
-steps use a fixed seed, so the numbers come out the same every time.
+You can also open them with `jupyter notebook` and use "Run All" in each one, in this order. Each
+notebook reads the outputs of the one before, and the run rewrites everything in `data/`, `tables/`,
+`figures/` and `predictions/`. The whole run takes about 12 minutes on a laptop (notebook 03 about
+2 minutes, notebook 04 about 7). All random steps use a fixed seed, so the numbers come out the same
+every time.
 
 ## Sources
 
-Mathien, H. (2016). *European Soccer Database*, version 10. Kaggle. Code uses pandas, NumPy, SciPy,
-scikit-learn, matplotlib and seaborn.
+Mathien, H. (2016). *European Soccer Database*, version 10. Kaggle.
+https://www.kaggle.com/datasets/hugomathien/soccer. The code uses pandas, NumPy, SciPy, scikit-learn,
+matplotlib and seaborn; full references are at the end of `report.md`.

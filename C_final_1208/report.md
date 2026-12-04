@@ -1,6 +1,8 @@
 # Predicting Breakout Football Players
 
-**Team:** Shiyan Wang, Junius, Noah Feng, Xianghe Meng · IDSC-GH 5010 Introduction to Data Science, Fall 2026
+Final project report · IDSC-GH 5010 Introduction to Data Science, Fall 2026
+
+**Team:** Shiyan Wang, Junius, Noah Feng, Xianghe Meng
 
 ## 1. Problem and data
 
@@ -71,8 +73,8 @@ from 2008/09 to 2012/13, so 801 of the 808 rows without a position are Polish. W
 because dropping them would remove most of 2009 in five leagues. Instead we add
 `club_lineup_coverage` (the share of the club's line-up slots that have an ID) and `position_missing`.
 
-**Duplicates.** There are no duplicate matches and no duplicate player IDs. 212 players share a name
-with someone else but never the birthday, so we always join on IDs. In 13 matches a home player is
+**Duplicates.** There are no duplicate matches and no duplicate player IDs. 375 players share their
+name with another player (163 names), but never the birthday as well, so we always join on IDs. In 13 matches a home player is
 also listed in an away slot (usually the goalkeeper copied into slot 11); we count him once, for the
 home team.
 
@@ -90,7 +92,9 @@ convert weight to kilograms. Age is in completed years on 1 August.
 **Unusual values.** Goals range from 0 to 10 and BMI from 17.6 to 30.9, which are normal, so we do
 not remove any players. We do remove 21 rating records that are isolated spikes: at least 8 points
 away from both neighbouring records while the neighbours agree (for example 53, 53, 44, 54). These
-are typing errors. This removes 1 row and changes 1 label. We keep 1,071 records where potential is
+are typing errors. A spike is judged against the records on both sides, so for a record just before
+1 August the neighbour after it is a later record. This affects only one row (in 2013, a validation
+year): it changes that row's current rating and its label. No 2014 row is affected. We keep 1,071 records where potential is
 below overall and 385 rows where the rating changed by 10 or more points, because those are EA's own
 decisions, not errors.
 
@@ -135,16 +139,20 @@ still helps a little. This is why we test a model without potential.
 ![Figure 3](figures/03_potential_gap_vs_age.png)
 
 **Correlations** (Figure 4). The features most related to breakouts are overall rating (−0.32), age
-(−0.30), rating compared with teammates (−0.30), rank within the team (−0.28) and the potential gap
+(−0.30), rating compared with teammates (−0.29), rank within the team (−0.28) and the potential gap
 (+0.28). Some features carry the same information: starts and start share (0.98), rating vs teammates
 and team rank (0.97), overall and potential (0.82).
 
 ![Figure 4](figures/04_feature_correlation_heatmap.png)
 
-**The 33 skills overlap a lot** (Figures 5 and 7). 24 pairs of skills have a correlation above 0.8.
-Six principal components explain 80% of their variation.
+**The 33 skills overlap a lot** (`figures/05_skill_correlation_clustermap.png` and
+`figures/07_skill_pca.png`). 24 pairs of skills have a correlation above 0.8. Six principal
+components explain 80% of their variation.
 
-**New features** (Figure 6). All of them only use data from before 1 August.
+**New features** (Figure 5). All of them only use data from before 1 August, except height and
+weight, which come from the undated Player table.
+
+![Figure 5](figures/06_new_features_vs_breakout.png)
 
 | Feature | Meaning | What we found |
 |---|---|---|
@@ -161,19 +169,27 @@ We built two more features, the number of rating updates in the last year and th
 last update, but dropped them. EA switched from two updates a year to almost monthly updates in 2013,
 so these columns mostly tell you the year, not anything about the player.
 
-**A quick check of the groups** (Figure 8). With two simple, untuned models on 2011–2013, EA's gap
+**A quick check of the groups** (Figure 6). With two simple, untuned models on 2011–2013, EA's gap
 alone gives about 41% Precision@10% (54% for young players). Rating features without potential give
 44–47%, adding potential changes this by only 1–2 points, and adding match history brings it to
-52–54% (65% for young players). So match history looks like the useful new information.
+52–54% (65% for young players). So match history looks like the useful new information. Removing
+rating history or body/foot/work rate moves the result by less than ±2 points. We kept
+`club_lineup_coverage` and dropped `league_match_coverage`, which is close to 1 for almost every row
+(only 716 of 25,502 rows are below 0.95).
+
+![Figure 6](figures/08_feature_group_screening.png)
 
 **Feature sets.** We compare four sets: EA's gap alone (1 column), ratings without potential (44),
 ratings with potential (47), and ratings plus match history (58).
 
 **Encoding and scaling.** Missing numbers are filled with the median, and where missing means
-something we add a flag. Numbers are standardised for logistic regression only. League and position
-are one-hot encoded, with "Unknown" for a missing position. Work rate becomes 0/1/2. The logistic
-regression may replace the skills with a few principal components. All of this is fitted on the
-training years only, inside each fold.
+something we add a flag (`has_prev_rating`, `has_prev_season`). Numbers are standardised for logistic
+regression only, because its penalty treats all coefficients the same and needs them on one scale;
+trees only use the order of values, so they do not need it. League and position have no order, so
+they are one-hot encoded, with "Unknown" for a missing position and unseen levels ignored. Work rate
+has a natural order, so low/medium/high become 0/1/2. The logistic regression may replace the
+skills with a few principal components. All of this is fitted on the training years only, inside
+each fold (it is part of the scikit-learn pipeline).
 
 ## 4. Methods, model selection and explainability
 
@@ -197,8 +213,11 @@ We use three models from class, each on the four feature sets:
 * **Gradient boosting** (`HistGradientBoostingClassifier`) with 300 rounds. We try learning rates of
   0.01, 0.03 and 0.1 and 3, 7 or 31 leaves.
 
-Each model is tried with and without class weights, because only 11–26% of players break out. We
-keep the grids small on purpose. With 140–380 watched players per year, precision moves by 2.5–4
+Each model is tried with and without class weights, because only 11–26% of players break out. A
+few settings are fixed instead of tuned: 300 trees for the forest and 300 boosting rounds (more
+trees only make the result more stable), and for boosting a minimum leaf size of 40 and a small L2
+penalty of 1.0, so that each leaf rests on enough players to avoid fitting noise. We keep the grids
+small on purpose. With 140–380 watched players per year, precision moves by 2.5–4
 points just by chance, so a finer search would mostly fit noise. Class weights changed precision by
 less than one point, which makes sense because our metric only depends on the order of players.
 
@@ -212,14 +231,19 @@ years. For young players we also compared training on everyone with training on 
 and we tried training on the last two years only. That lost about 1 point, so we use all earlier
 years.
 
-Mean Precision@10% over 2011–2013 (best model for each feature set):
+![Validation by year](figures/validation_precision_by_year.png)
+
+Mean Precision@10% over 2011–2013 (best model for each feature set; the EA gap column is EA's own
+ranking):
 
 | | EA gap | Ratings, no potential | Ratings + potential | Ratings + match history |
 |---|---:|---:|---:|---:|
 | All players | 41.3% | 52.8% | 53.0% | **57.9%** |
 | Young players | 54.3% | 64.3% | 64.8% | **70.2%** |
 
-* The models beat EA's ranking in every validation year.
+* Models on ratings + match history beat EA's ranking in every validation year (27 of 27
+  model-year comparisons). Models on ratings alone beat it in 23 of 27; the four misses are young
+  players in 2013, by 0–2 points.
 * Adding EA's potential changes precision by only 0–1.4 points.
 * Adding match history adds 3.5–7 points for every model and both groups.
 * The gap to EA shrinks in 2013, when the breakout rate is lowest (24.9 points in 2011, 7.1 in 2013).
@@ -249,17 +273,17 @@ average precision drops, averaged over the three validation years.
 
 Body, EA tags, position, rating history and line-up coverage each add less than 0.01.
 
-**Direction of the effects.** These are logistic regression coefficients per standard deviation,
+**Direction of the effects** (`figures/logistic_coefficients.png`). These are logistic regression coefficients per standard deviation,
 trained on 2009–2013 (for young players we use the best logistic regression as a stand-in for the
 boosting model). Holding the other features fixed, a player is more likely to break out if he:
 
 | | All players | Young players |
 |---|---:|---:|
-| started more matches | +1.03 | +0.40 |
+| started more matches | +1.02 | +0.40 |
 | has a lower current rating | −0.58 | −0.37 |
 | is younger | −0.51 | −0.17 |
 | is rated below his teammates | −0.39 | −0.50 |
-| plays in a weaker team (lower team rating) | −0.35 | – |
+| plays in a weaker team (lower team rating) | −0.35 | −0.02 (interval includes 0) |
 | plays for a club with more points per game | +0.48 | +0.21 |
 | has a bigger potential gap | +0.44 | +0.32 |
 
@@ -290,7 +314,7 @@ Our model beats EA's list by **+9.7 points** [4.1, 14.4] for all players and **+
 gap is smaller for three reasons: precision falls over the years for every method along with the
 breakout rate, we chose the models on the validation years so those scores are a bit optimistic,
 and 2014 is only one season. The model beat EA in every year and at every budget from 1% to 30%,
-so 10% is not a lucky choice.
+so 10% is not a lucky choice (`figures/precision_by_budget_2014.png`).
 
 ### Does the model just copy EA's potential?
 
@@ -350,7 +374,7 @@ On 1 August 2014 a scout follows 362 players (10% of all starters):
 That is 35 more breakouts than EA's list for the same effort, and about 3.5 times a random list. For
 young players (138 watched) the numbers are 76, 63 and 33.
 
-The two lists share 182 of their 362 players, and half of those shared players break out. The 180
+The two lists share 182 of their 362 players (`figures/watchlist_overlap_2014.png`), and half of those shared players break out. The 180
 players only our model picks break out 42% of the time, while the 180 only EA picks break out 23% of
 the time. So our model mainly replaces EA's weakest picks. EA's list is very young (77% aged 21 or
 under) with big potential gaps. Ours is a little older (65% aged 21 or under), with smaller gaps,
@@ -376,6 +400,9 @@ whom 23 break out, while EA's list has 16.
 * **Missing follow-up.** 11.5% of player-years have no rating a year later and are left out. A real
   list would include some of them, so real precision is probably a bit lower.
 * **Uneven time gaps** between the two ratings. Dropping short gaps does not change the result.
+* **Small data issues.** Height and weight come from an undated table, so they may have been
+  recorded after some cohort years (they carry almost no weight in the model). The spike cleaning
+  looks at the next record for one 2013 row, as explained in Section 2.
 * **Missing line-ups** in Poland, Belgium and 2008/09 make the starts and team features weaker there,
   and Belgium has only 69 players in 2014. Our list also leans towards Poland, and we did not test
   leaving these leagues out.
@@ -383,10 +410,25 @@ whom 23 break out, while EA's list has 16.
   years, so the exact precision will differ in other seasons. The gap to EA has been more stable.
 * **Correlation, not causation.** The importance scores and coefficients show what the model uses,
   not what makes players improve.
+* **The budget is fixed.** We assume a scout can follow 10% of players and that every breakout is
+  worth the same. The 1–30% budget curve shows the ranking is not tuned to 10%.
 
 ## References
 
 * Mathien, H. (2016). *European Soccer Database*, version 10. Kaggle. https://www.kaggle.com/datasets/hugomathien/soccer
 * Pedregosa, F. et al. (2011). Scikit-learn: Machine Learning in Python. *JMLR* 12, 2825–2830.
-* Code: this folder (`src/` and the four notebooks). AI tools were used to help write and debug code;
-  all analysis choices and text are our own.
+* McKinney, W. (2010). Data Structures for Statistical Computing in Python. *Proc. 9th Python in
+  Science Conference*, 56–61 (pandas).
+* Harris, C. R. et al. (2020). Array programming with NumPy. *Nature* 585, 357–362.
+* Virtanen, P. et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python.
+  *Nature Methods* 17, 261–272.
+* Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. *Computing in Science & Engineering*
+  9(3), 90–95; Waskom, M. (2021). seaborn: statistical data visualization. *JOSS* 6(60), 3021.
+* Code: written for this project and included in this folder (`src/` and the four notebooks); see
+  `README.md` for how to get the data and run it.
+
+## Use of AI tools
+
+We used an AI assistant (Claude) to help us write and debug our code and to improve the wording of
+this report. The research question, the breakout label, the time split, the 10% budget and the
+choice of models were our own decisions. We checked the results ourselves and can explain every step.

@@ -265,7 +265,7 @@ def panel_checks(data):
              "kept; horizon_days added"),
             ("breakout rate 2009-2013, horizon < 180 days vs >= 180 days",
              "{:.3f} vs {:.3f}".format(*known[known.year < 2014].groupby(
-                 known.horizon_days >= 180)[TARGET].mean()), "sensitivity check in evaluation"),
+                 known.horizon_days >= 180)[TARGET].mean()), "sensitivity check in notebook 04"),
             ("rows with club_lineup_coverage < 0.9", (data.club_lineup_coverage < 0.9).sum(), "kept; flagged"),
             ("rows with league_match_coverage < 0.95", (data.league_match_coverage < 0.95).sum(),
              "kept; flagged")]:

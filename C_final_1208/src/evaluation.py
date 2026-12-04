@@ -26,6 +26,8 @@ KEY = ["cohort", "train_scope", "model", "feature_set"]
 METRICS = ["precision_at_10pct", "recall_at_10pct", "average_precision", "hits"]
 SETS = list(FEATURE_SETS)
 NAMES = {"all": "All players", "young": "Young players"}
+MODEL_NAMES = {"logreg": "logistic regression", "random_forest": "random forest",
+               "hist_gb": "gradient boosting"}
 
 
 # ----------------------------------------------------------------------------- inputs
@@ -642,7 +644,7 @@ def plot_feature_sets(boot, selection):
         ax.text(100 * prev, -0.45, " random list, 2014", fontsize=8.5, va="center")
         ax.set_yticks(range(len(SETS))[::-1], [labels[f] for f in SETS])
         ax.set(xlim=(0, 85), xlabel="Precision@10% (%), 95% player-bootstrap CI")
-        ax.set_title(f"{NAMES[c]} - {s['model']}")
+        ax.set_title(f"{NAMES[c]} - {MODEL_NAMES[s['model']]}")
     fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=2, fontsize=9, bbox_to_anchor=(0.5, -0.06))
     fig.tight_layout()
     return fig
@@ -677,7 +679,8 @@ def plot_coefficients(coefs, top=15):
         ax.axvline(0, color=COLORS["ink2"], lw=0.8)
         ax.set_yticks(y, d.term, fontsize=8.5)
         ax.set(xlabel="Log-odds change per 1 SD, other features fixed (league/position: see table)")
-        ax.set_title(f"{NAMES[c]} ({d.feature_set.iloc[0]})")
+        ax.set_title(f"{NAMES[c]}: " + ("chosen model" if d.source.iloc[0] == "selected model"
+                                        else "best logistic regression (stand-in)"))
     fig.tight_layout()
     return fig
 

@@ -45,6 +45,6 @@ panel,rows without a position,808,flagged via position_missing
 panel,rows with |change| >= 10 / >= 15,385 / 67,kept (EA re-ratings)
 panel,horizon_days min / median / max,7 / 365 / 696,
 panel,"rows 2009-2014 with horizon < 180 days, by year","{2013: 243, 2014: 268}",kept; horizon_days added
-panel,"breakout rate 2009-2013, horizon < 180 days vs >= 180 days",0.053 vs 0.184,sensitivity check in evaluation
+panel,"breakout rate 2009-2013, horizon < 180 days vs >= 180 days",0.053 vs 0.184,sensitivity check in notebook 04
 panel,rows with club_lineup_coverage < 0.9,1682,kept; flagged
 panel,rows with league_match_coverage < 0.95,716,kept; flagged

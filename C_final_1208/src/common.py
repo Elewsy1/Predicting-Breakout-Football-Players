@@ -41,22 +41,15 @@ gk_handling gk_kicking gk_positioning gk_reflexes""".split()
 
 # ----------------------------------------------------------------------------- data access
 def database_path() -> Path:
-    """Where the Kaggle database is: $SOCCER_DB, else data/database.sqlite in this folder."""
+    """Where the Kaggle database is: $SOCCER_DB if set, else data/database.sqlite in this folder."""
     if os.environ.get("SOCCER_DB"):
-        return Path(os.environ["SOCCER_DB"])
-    shared = ROOT.parent / "_local" / "database.sqlite"     # team repository: one shared copy
-    return shared if shared.exists() or (ROOT.parent / "data_raw").exists() else DATA / "database.sqlite"
+        return Path(os.environ["SOCCER_DB"]).expanduser()
+    return DATA / "database.sqlite"
 
 
 def connect() -> sqlite3.Connection:
-    """Read-only connection. In the team repository the database is unzipped on first use."""
+    """Read-only connection to the database (it is never modified)."""
     path = database_path().resolve()
-    zipped = ROOT.parent / "data_raw" / "database.sqlite.zip"
-    if not path.exists() and zipped.exists():
-        import zipfile
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(zipped) as z, open(path, "wb") as out:
-            out.write(z.read("database.sqlite"))
     if not path.exists():
         raise FileNotFoundError(f"Database not found at {path}. Download it from "
                                 "https://www.kaggle.com/datasets/hugomathien/soccer (see README).")
