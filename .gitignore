@@ -1,6 +1,7 @@
 .venv/
 __pycache__/
+.ipynb_checkpoints/
 database.sqlite
-soccer.zip
-_local/
+_not_for_submission/
 *.tmp
+~$*
