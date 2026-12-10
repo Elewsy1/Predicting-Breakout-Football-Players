@@ -171,8 +171,8 @@ so these columns mostly tell you the year, not anything about the player.
 
 **A quick check of the groups** (Figure 6). With two simple, untuned models on 2011–2013, EA's gap
 alone gives about 41% Precision@10% (54% for young players). Rating features without potential give
-44–47%, adding potential changes this by only 1–2 points, and adding match history brings it to
-52–54% (65% for young players). So match history looks like the useful new information. Removing
+44–47%. Adding potential does not help: it changes this by 0 to −2.4 points (±1.4 for young
+players). Adding match history brings it to 52–54% (65% for young players). So match history looks like the useful new information. Removing
 rating history or body/foot/work rate moves the result by less than ±2 points. We kept
 `club_lineup_coverage` and dropped `league_match_coverage`, which is close to 1 for almost every row
 (only 716 of 25,502 rows are below 0.95).
