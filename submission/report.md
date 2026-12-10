@@ -108,8 +108,8 @@ latest rating in the 12 months after. Two problems remain, and we report both as
   Scotland, Belgium and Poland, 3% in England). So our results are about players who stay in EA's
   database.
 * **Uneven time gaps.** The two ratings are between 7 and 696 days apart (median 365). Rows with a
-  gap under 180 days break out only 5% of the time, against 18% for the rest. We keep the label as
-  planned and save the gap as `horizon_days` for a sensitivity check. It uses the future rating date,
+  gap under 180 days break out only 5% of the time, against 18% for the rest. We keep these rows in
+  the main analysis and save the gap as `horizon_days` for a sensitivity check. It uses the future rating date,
   so it is never a feature.
 
 ## 3. Exploration and features
