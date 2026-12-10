@@ -13,8 +13,9 @@ ranking and about 49 for a random list.
 ## Files
 
 ```
-report.md                       the report (all six parts)
+report.md                       the group report (all six parts)
 slides.pptx                     presentation slides (23 slides, talking points in the speaker notes)
+individual_reflections/         one-page reflection from each team member (PDF)
 01_data_cleaning.ipynb          cleaning and the checks we ran
 02_exploration_features.ipynb   plots, correlations, new features
 03_modelling.ipynb              choosing the model on 2011-2013

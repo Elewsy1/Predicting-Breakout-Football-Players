@@ -9,6 +9,7 @@ final_project/
 ├── submission/              everything we hand in to the teacher
 │   ├── report.md            the report (all six parts)
 │   ├── slides.pptx          the presentation (speaker notes = script)
+│   ├── individual_reflections/   each member's one-page reflection (PDF)
 │   ├── README.md            how to get the data and run the code
 │   ├── 01–04 *.ipynb        the four notebooks, in run order
 │   ├── src/                 the code the notebooks call

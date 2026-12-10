@@ -5,3 +5,5 @@ database.sqlite
 _not_for_submission/
 *.tmp
 ~$*
+submission/individual_reflections/*.pdf
+submission/individual_reflections/*.docx
