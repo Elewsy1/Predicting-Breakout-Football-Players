@@ -7,7 +7,7 @@ Can FIFA ratings and match records tell a scout which players will improve the m
 ```
 final_project/
 ├── submission/              everything we hand in to the teacher
-│   ├── report.md            the report (all six parts)
+│   ├── report.pdf / .md     the group report (all six parts)
 │   ├── slides.pptx          the presentation (speaker notes = script)
 │   ├── individual_reflections/   each member's one-page reflection (PDF)
 │   ├── README.md            how to get the data and run the code

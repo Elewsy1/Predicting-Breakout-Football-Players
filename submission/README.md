@@ -13,7 +13,8 @@ ranking and about 49 for a random list.
 ## Files
 
 ```
-report.md                       the group report (all six parts)
+report.pdf                      the group report (all six parts), ready to read
+report.md                       the same report as Markdown (source of the PDF)
 slides.pptx                     presentation slides (23 slides, talking points in the speaker notes)
 individual_reflections/         one-page reflection from each team member (PDF)
 01_data_cleaning.ipynb          cleaning and the checks we ran
