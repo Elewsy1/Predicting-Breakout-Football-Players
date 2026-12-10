@@ -86,8 +86,8 @@ jupyter nbconvert --to notebook --execute --inplace 04_evaluation.ipynb
 
 You can also open them with `jupyter notebook` and use "Run All" in each one, in this order. Each
 notebook reads the outputs of the one before, and the run rewrites everything in `data/`, `tables/`,
-`figures/` and `predictions/`. The whole run takes about 12 minutes on a laptop (notebook 03 about
-2 minutes, notebook 04 about 7). All random steps use a fixed seed, so the numbers come out the same
+`figures/` and `predictions/`. The whole run takes about 10 minutes on a laptop (notebook 03 about
+2–3 minutes, notebook 04 about 7). All random steps use a fixed seed, so the numbers come out the same
 every time.
 
 ## Sources

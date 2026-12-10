@@ -123,6 +123,7 @@ and young players break out about twice as often (Figure 1). Because the rate ch
 always compare methods within the same year.
 
 ![Figure 1](figures/01_change_distribution_and_rate_by_year.png)
+*Figure 1. Rating changes and the breakout rate by year, 2009–2013.*
 
 **Age and current rating matter most** (Figure 2). Players aged 20 or younger broke out 48% of the
 time, against 13% at 25–29 and 6% at 30–34. Players rated below 60 broke out 61% of the time,
@@ -130,6 +131,7 @@ against 3% for players rated 80 or more. Leagues range from 11% (England) to 32%
 positions are all around 17–18%; the 32% for "Unknown" is really Poland.
 
 ![Figure 2](figures/02_breakout_rate_by_group.png)
+*Figure 2. Breakout rate by age, current rating, league and position.*
 
 **EA's potential gap is mostly age** (Figure 3). Age explains 41% of the variation in potential minus
 overall. Ranking players by age alone (youngest first) works slightly better than ranking by the gap
@@ -137,6 +139,7 @@ overall. Ranking players by age alone (youngest first) works slightly better tha
 still helps a little. This is why we test a model without potential.
 
 ![Figure 3](figures/03_potential_gap_vs_age.png)
+*Figure 3. EA's potential gap against age.*
 
 **Correlations** (Figure 4). The features most related to breakouts are overall rating (−0.32), age
 (−0.30), rating compared with teammates (−0.29), rank within the team (−0.28) and the potential gap
@@ -144,15 +147,17 @@ still helps a little. This is why we test a model without potential.
 and team rank (0.97), overall and potential (0.82).
 
 ![Figure 4](figures/04_feature_correlation_heatmap.png)
+*Figure 4. Spearman correlations between features and with breakout.*
 
 **The 33 skills overlap a lot** (`figures/05_skill_correlation_clustermap.png` and
 `figures/07_skill_pca.png`). 24 pairs of skills have a correlation above 0.8. Six principal
-components explain 80% of their variation.
+components explain 82% of their variation.
 
 **New features** (Figure 5). All of them only use data from before 1 August, except height and
 weight, which come from the undated Player table.
 
 ![Figure 5](figures/06_new_features_vs_breakout.png)
+*Figure 5. Breakout rate for the new features.*
 
 | Feature | Meaning | What we found |
 |---|---|---|
@@ -178,6 +183,7 @@ rating history or body/foot/work rate moves the result by less than ±2 points. 
 (only 716 of 25,502 rows are below 0.95).
 
 ![Figure 6](figures/08_feature_group_screening.png)
+*Figure 6. Quick check of the feature groups (untuned models, 2011–2013).*
 
 **Feature sets.** We compare four sets: EA's gap alone (1 column), ratings without potential (44),
 ratings with potential (47), and ratings plus match history (58).
@@ -227,11 +233,12 @@ We use rolling validation: train on 2009–2010 and test on 2011, train on 2009�
 2012, train on 2009–2012 and test on 2013. A year's labels are only known a year later, so no fold
 uses future information. The same player can appear in several years, but his training rows are
 always from earlier years. We pick the setting with the highest mean Precision@10% over the three
-years. For young players we also compared training on everyone with training on young players only,
+years (Figure 7). For young players we also compared training on everyone with training on young players only,
 and we tried training on the last two years only. That lost about 1 point, so we use all earlier
 years.
 
-![Validation by year](figures/validation_precision_by_year.png)
+![Figure 7](figures/validation_precision_by_year.png)
+*Figure 7. Rolling validation: Precision@10% by year and feature set.*
 
 Mean Precision@10% over 2011–2013 (best model for each feature set; the EA gap column is EA's own
 ranking):
@@ -256,9 +263,10 @@ family is close to a tie. The choice of features is the clear result.
 
 ### Which features matter
 
-![Permutation importance](figures/permutation_importance_groups.png)
+![Figure 8](figures/permutation_importance_groups.png)
+*Figure 8. Permutation importance of feature groups (drop in average precision).*
 
-**Permutation importance.** We shuffle one group of related columns at a time and measure how much
+**Permutation importance** (Figure 8). We shuffle one group of related columns at a time and measure how much
 average precision drops, averaged over the three validation years.
 
 | Feature group | All players | Young players |
@@ -295,10 +303,12 @@ correlated features should be read together.
 ## 5. Validation and final evaluation
 
 The chosen models were trained on 2009–2013 and scored on 2014 once. All intervals are 95% intervals
-from 1,000 bootstrap samples of players (not rows, because players repeat across years). The
+from 1,000 bootstrap samples of players (not rows, because players repeat across years). Figure 9
+shows every year. The
 difference to EA is paired: both lists are scored on the same resampled players.
 
-![Precision by year](figures/precision_by_year.png)
+![Figure 9](figures/precision_by_year.png)
+*Figure 9. Precision@10% by year: our model, EA's gap and a random list (2014 shaded = test).*
 
 | 2014 | List | Precision@10% | Recall@10% | Average precision |
 |---|---|---:|---:|---:|
@@ -320,9 +330,10 @@ so 10% is not a lucky choice (`figures/precision_by_budget_2014.png`).
 
 EA's potential is EA's own guess about growth, and our label is also an EA rating. If our advantage
 came only from potential, removing it should remove the advantage. Paired differences in
-Precision@10% for the chosen model:
+Precision@10% for the chosen model (Figure 10):
 
-![Feature sets](figures/feature_set_comparison.png)
+![Figure 10](figures/feature_set_comparison.png)
+*Figure 10. Precision@10% by feature set, validation and 2014, with 95% intervals.*
 
 | | All: validation | All: 2014 | Young: validation | Young: 2014 |
 |---|---:|---:|---:|---:|
@@ -342,9 +353,11 @@ following EA's bookkeeping, but it does not show that our players really got bet
 
 ### Sensitivity checks
 
-We rebuilt the labels in other ways and reran the chosen models through all folds and the 2014 test.
+We rebuilt the labels in other ways and reran the chosen models through all folds and the 2014 test
+(Figure 11).
 
-![Sensitivity](figures/sensitivity.png)
+![Figure 11](figures/sensitivity.png)
+*Figure 11. Model minus EA's gap under other breakout definitions.*
 
 | Label | Breakout rate 2014 | Model minus EA, all players | Model minus EA, young |
 |---|---:|---:|---:|
@@ -361,9 +374,10 @@ label). So the result does not depend on how exactly we define a breakout.
 
 ### What the scouting list would have found
 
-![Headline](figures/headline_scouting_2014.png)
+![Figure 12](figures/headline_scouting_2014.png)
+*Figure 12. The 2014 scouting test: breakouts found by each list.*
 
-On 1 August 2014 a scout follows 362 players (10% of all starters):
+On 1 August 2014 a scout follows 362 players (10% of all starters; Figure 12):
 
 | List | Breakouts found |
 |---|---|
