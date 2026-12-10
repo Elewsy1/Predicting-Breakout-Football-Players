@@ -49,6 +49,8 @@ def clean_ratings(db):
          "kept (EA's own values)")
     note("ratings", "duplicate valid player/date records",
          raw.overall_rating.notna().sum() - len(r), "keep the last by id")
+    # Spikes are judged against both neighbours over all records, so for the last record before a
+    # 1 August cut-off the next neighbour can be a later record. This changes one 2013 row (see report).
     spike = spike_mask(r)
     note("ratings", "isolated spikes (>= 8 from both neighbours, which agree within 2)",
          spike.sum(), "removed")
