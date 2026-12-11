@@ -134,9 +134,9 @@ positions are all around 17–18%; the 32% for "Unknown" is really Poland.
 ![Figure 2](figures/02_breakout_rate_by_group.png)
 *Figure 2. Breakout rate by age, current rating, league and position.*
 
-**EA's potential gap is mostly age** (Figure 3). Age explains 41% of the variation in potential minus
-overall. Ranking players by age alone (youngest first) works slightly better than ranking by the gap
-(AUC 0.72 vs 0.70), and the gap with age taken out only reaches 0.58. Within an age group the gap
+**EA's potential gap is closely tied to age** (Figure 3). Age explains 41% of the variation in potential minus
+overall (25% for young players). For all players, ranking by age alone (youngest first) works slightly better than ranking by the gap
+(AUC 0.72 vs 0.70; for young players the two are about equal, 0.64 each), and the gap with age taken out only reaches 0.58. Within an age group the gap
 still ranks players clearly up to age 29 (rank correlation 0.14–0.20), but hardly for older
 players (0.02–0.05). This is why we test a model without potential.
 
@@ -167,7 +167,7 @@ weight, which come from the undated Player table.
 | `has_prev_rating` | is there a rating a year earlier | new players: 40% break out vs 15% |
 | `rating_change_in_window` | change within the last 12 months | small positive effect |
 | `potential_change_prev_year` | the same for potential | weak |
-| `prev_starts`, `starts_change` | starts last season, and the change | more starts than before → more breakouts |
+| `prev_starts`, `starts_change` | starts the season before (0 if he did not start in our 11 leagues), and the change | more starts than before → more breakouts |
 | `team_mean_rating`, `team_rating_rank_pct` | team's average rating, player's rank in it | low rank in his own team, and a weaker team → more breakouts |
 | height, weight, foot, work rates | player table and EA tags | no effect on their own |
 | `club_lineup_coverage` | share of the club's line-up slots with an ID | data quality |
@@ -194,7 +194,8 @@ remove or add one group.*
 ratings with potential (47), and ratings plus match history (58).
 
 **Encoding and scaling.** Missing numbers are filled with the median, and where missing means
-something we add a flag (`has_prev_rating`, `has_prev_season`). Numbers are standardised for logistic
+something we add a flag (`has_prev_rating`). A second flag, `has_prev_season`, is 0 only for 2009 rows,
+because the data have no earlier season, so in practice it marks the year 2009. Numbers are standardised for logistic
 regression only, because its penalty treats all coefficients the same and needs them on one scale;
 trees only use the order of values, so they do not need it. League and position have no order, so
 they are one-hot encoded, with "Unknown" for a missing position and unseen levels ignored. Work rate
@@ -211,7 +212,11 @@ We compare every model with two simple rules at the same budget (top 10% of each
 * **Random list.** Its expected precision is just the breakout rate: 16.6% for all players and
   28.1% for young players on average over 2011–2013.
 * **EA's potential gap.** This is what a scout could do with the FIFA data alone, and it is already
-  strong: 41.3% for all players and 54.3% for young players.
+  strong: 41.3% for all players and 54.3% for young players. The gap is a whole number, so many
+  players tie at the 10% cut-off. Our code breaks ties by player id, which tends to put older players
+  first. With random tie-breaking EA's all-player mean would be about 42.4%, so the model's validation
+  lead for all players is about 1 point smaller than shown below. For young players and for 2014 the
+  difference is at most 0.3 points.
 
 ### Models
 
@@ -224,7 +229,7 @@ We use three models from class, each on the four feature sets:
 * **Gradient boosting** (`HistGradientBoostingClassifier`) with 300 rounds. We try learning rates of
   0.01, 0.03 and 0.1 and 3, 7 or 31 leaves.
 
-Each model is tried with and without class weights, because only 11–26% of players break out. A
+Each model is tried with and without class weights, because only 11–26% of all players (21–42% of young players) break out. A
 few settings are fixed instead of tuned: 300 trees for the forest and 300 boosting rounds (more
 trees only make the result more stable), and for boosting a minimum leaf size of 40 and a small L2
 penalty of 1.0, so that each leaf rests on enough players to avoid fitting noise. We keep the grids
@@ -254,11 +259,11 @@ ranking):
 | Young players | 54.3% | 64.3% | 64.8% | **70.2%** |
 
 * Models on ratings + match history beat EA's ranking in every validation year (27 of 27
-  model-year comparisons). Models on the rating features (with or without potential) beat it in 23 of 27; the four misses are young
-  players in 2013, by at most 2.1 points.
+  model-year comparisons). Models on the rating features (with or without potential) each beat it in 23 of 27; in the other four
+  (young players in 2013) they tie or trail by at most 2.1 points.
 * Adding EA's potential changes precision by only 0–1.4 points.
 * Adding match history adds 3.5–7 points for every model and both groups.
-* The gap to EA shrinks in 2013, when the breakout rate is lowest (24.9 points in 2011, 7.1 in 2013).
+* The gap to EA shrinks in 2013, when the breakout rate is lowest (for all players: 24.9 points in 2011, 7.1 in 2013).
 
 **Chosen models.** For all players: logistic regression on ratings + match history (`C` = 0.1, no
 class weights, skills reduced to 3 principal components). For young players: gradient boosting
@@ -301,8 +306,8 @@ boosting model). Holding the other features fixed, a player is more likely to br
 | plays for a club with more points per game | +0.48 | +0.21 |
 | has a bigger potential gap (read with rating and potential) | +0.44 | +0.32 |
 
-In short, the model looks for young, lower-rated players who already play more than similar players,
-at clubs that win more points than their squad rating suggests, and who are still rated below the
+In short, the model looks for young, lower-rated players who get more starts than players of the same age and rating,
+at clubs that win many points (for all players: more than their squad rating suggests), and who are still rated below the
 players around them, so their rating has not caught up with their role yet. (They are not
 necessarily regular starters: on the 2014 list the median player started 9 matches.) The skills enter as
 three principal components and all have small coefficients. These are associations, not causes, and
@@ -353,9 +358,9 @@ Precision@10% for the chosen model (Figure 10):
 Without potential, the rating features alone (overall rating, skills, rating history, age, body, foot,
 work rates and league) already beat EA's list in validation and for all players in 2014; for young players in 2014
 the interval includes 0. Adding
-potential changes almost nothing, because age and current rating already hold most of its
+potential changes almost nothing, probably because age and current rating already carry much of its
 information. Match history (starts, points per game, and how the player's rating compares with his teammates')
-adds what EA's own potential misses.
+adds what EA's own potential misses in validation (in 2014 the precision intervals include 0).
 
 As a check that does not use EA at all, we counted league starts in 2014/15 (players who left these leagues count as 0). After adjusting for last
 season's starts, age and rating, the players on our list started about as many matches as similar
@@ -380,7 +385,7 @@ We rebuilt the labels in other ways and reran the chosen models through all fold
 | Median + 4 instead of + 3 | 8.0% | +7.2 [2.5, 12.2] | +9.4 [0.7, 18.1] |
 
 The model beats EA in every case. Only one interval includes 0 (young players with the highest-rating
-label). So the result holds under all four other definitions we tried.
+label). So the model's lead stays positive under all four other definitions we tried.
 
 ## 6. Results and conclusions
 
@@ -412,8 +417,8 @@ whom 23 break out, while EA's list has 16.
 
 1. Rank players with the model instead of EA's potential gap. At the same 10% budget, expect about
    47% of the list to break out (55% for young players), against 37% (46%) for EA's list.
-2. Look for young players who already get more games than similar players, at clubs that win many
-   points for their squad's rating, and who are still rated below their teammates. Treat the potential gap as one input, not the main one (for young
+2. Look for young players who get more starts than others of the same age and rating, at clubs that
+   win many points, and who are still rated below their teammates. Treat the potential gap as one input, not the main one (for young
    players it adds almost nothing).
 3. Use the list to decide whom to watch, not whom to sign. About half of the players on it will not
    break out.
@@ -428,7 +433,7 @@ whom 23 break out, while EA's list has 16.
   list would include some of them, so real precision is probably a bit lower.
 * **Uneven time gaps** between the two ratings. Dropping short gaps does not change the result.
 * **Small data issues.** Height and weight come from an undated table, so they may have been
-  recorded after some cohort years (they carry almost no weight in the model). The spike cleaning
+  recorded after some cohort years (they add almost nothing to precision). The spike cleaning
   looks at the next record for one 2013 row, as explained in Section 2.
 * **Missing line-ups and positions.** Line-ups are missing in 2008/09 in five leagues, Poland has no
   pitch positions until 2012/13, and Belgium's 2013/14 season has only 12 matches (69 players in
