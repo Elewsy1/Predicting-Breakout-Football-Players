@@ -90,6 +90,10 @@ notebook reads the outputs of the one before, and the run rewrites everything in
 2–3 minutes, notebook 04 about 7). All random steps use a fixed seed, so the numbers come out the same
 every time.
 
+On Windows, running notebook 03 with `nbconvert` may print a few joblib `KeyError` tracebacks in the
+terminal while it shuts down its worker processes. They are harmless: the notebook itself finishes
+without errors and its outputs are complete.
+
 ## Sources
 
 Mathien, H. (2016). *European Soccer Database*, version 10. Kaggle.
