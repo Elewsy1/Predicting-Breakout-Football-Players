@@ -7,7 +7,7 @@ ended. A scout who can only follow 10% of them should find as many "breakouts" a
 whose FIFA overall rating rises by at least the year's median change plus 3 points in the next year.
 We compare our models with EA's own potential-minus-overall ranking and with a random list.
 
-**Result:** on the 2014 test year our list of 362 players found 169 breakouts, against 134 for EA's
+**Result:** on the 2014 test year our list of 362 players found 169 breakouts, against 135 for EA's
 ranking and about 49 for a random list.
 
 ## Files

@@ -121,9 +121,16 @@ def watchlist_size(n: int) -> int:
 
 
 def rank_order(scores, player_ids) -> np.ndarray:
-    """Indices by score descending, ties by lower player id, NaN last."""
+    """Indices by score descending, NaN last. Ties are broken by a fixed hash of the player id.
+
+    EA's potential gap is a whole number, so many players tie at the 10% cut-off. Breaking ties by
+    the raw id would favour older players (lower ids are older players, r = -0.58 with age), which
+    handicaps the EA baseline. The hash is unrelated to age (r = 0.01) but still deterministic.
+    """
     s = np.nan_to_num(np.asarray(scores, dtype=float), nan=-np.inf)
-    return np.lexsort((np.asarray(player_ids), -s))
+    ids = np.asarray(player_ids).astype(np.uint64)
+    tie = (ids * np.uint64(2654435761)) % np.uint64(2 ** 32)   # Knuth multiplicative hash
+    return np.lexsort((ids, tie, -s))
 
 
 def budget_metrics(y_true, scores, player_ids) -> dict:

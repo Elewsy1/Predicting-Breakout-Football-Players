@@ -2,8 +2,8 @@
   "selection_rule": "per cohort: highest mean Precision@10% over 2011-2013 (rolling, expanding window), tie-break mean average precision; refit on 2009-2013",
   "window_check": {
     "pairs": 104,
-    "mean_diff_p10": -0.0096,
-    "share_window_better": 0.298,
+    "mean_diff_p10": -0.0089,
+    "share_window_better": 0.337,
     "rule": "adopt only if mean gain > 1 pp and > 75% of (candidate, fold) pairs improve",
     "verdict": "keep expanding window (2009-2013 refit)"
   },
@@ -92,7 +92,7 @@
         }
       },
       "baselines": {
-        "ea_gap": 0.4126,
+        "ea_gap": 0.4271,
         "random": 0.1657
       }
     },
@@ -184,7 +184,7 @@
         }
       },
       "baselines": {
-        "ea_gap": 0.5427,
+        "ea_gap": 0.5404,
         "random": 0.2806
       }
     }

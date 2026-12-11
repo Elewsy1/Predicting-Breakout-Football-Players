@@ -177,7 +177,7 @@ last update, but dropped them. EA switched from about two updates a year to many
 so these columns mostly tell you the year, not anything about the player.
 
 **A quick check of the groups** (Figure 6). With two simple, untuned models on 2011–2013, EA's gap
-alone gives about 41% Precision@10% (54% for young players). Rating features without potential give
+alone gives about 43% Precision@10% (54% for young players). Rating features without potential give
 44–47%. Adding potential does not help: it changes this by 0 to −2.3 points (±1.4 for young
 players). Adding match history brings it to 52–54% (65% for young players). So match history looks like the useful new information. Removing
 rating history or body/foot/work rate moves the result by about 2 points or less. We kept
@@ -212,11 +212,10 @@ We compare every model with two simple rules at the same budget (top 10% of each
 * **Random list.** Its expected precision is just the breakout rate: 16.6% for all players and
   28.1% for young players on average over 2011–2013.
 * **EA's potential gap.** This is what a scout could do with the FIFA data alone, and it is already
-  strong: 41.3% for all players and 54.3% for young players. The gap is a whole number, so many
-  players tie at the 10% cut-off. Our code breaks ties by player id, which tends to put older players
-  first. With random tie-breaking EA's all-player mean would be about 42.4%, so the model's validation
-  lead for all players is about 1 point smaller than shown below. For young players and for 2014 the
-  difference is at most 0.3 points.
+  strong: 42.7% for all players and 54.0% for young players. The gap is a whole number, so many
+  players tie at the 10% cut-off. We break ties with a fixed scramble of the player id that is
+  unrelated to age. Breaking them by the raw id would put older players first (lower ids are older
+  players) and make EA's all-player validation score about 1.4 points lower.
 
 ### Models
 
@@ -255,15 +254,15 @@ ranking):
 
 | | EA gap | Ratings, no potential | Ratings + potential | Ratings + match history |
 |---|---:|---:|---:|---:|
-| All players | 41.3% | 52.8% | 53.0% | **57.9%** |
-| Young players | 54.3% | 64.3% | 64.8% | **70.2%** |
+| All players | 42.7% | 52.8% | 53.0% | **57.9%** |
+| Young players | 54.0% | 64.3% | 64.8% | **70.2%** |
 
 * Models on ratings + match history beat EA's ranking in every validation year (27 of 27
-  model-year comparisons). Models on the rating features (with or without potential) each beat it in 23 of 27; in the other four
-  (young players in 2013) they tie or trail by at most 2.1 points.
+  model-year comparisons). Models on the rating features (with or without potential) each beat it in 24 of 27; in the other three
+  (young players in 2013) they tie or trail by at most 1.4 points.
 * Adding EA's potential changes precision by only 0–1.4 points.
 * Adding match history adds 3.5–7 points for every model and both groups.
-* The gap to EA shrinks in 2013, when the breakout rate is lowest (for all players: 24.9 points in 2011, 7.1 in 2013).
+* The gap to EA shrinks in 2013, when the breakout rate is lowest (for all players: 22.2 points in 2011, 5.5 in 2013).
 
 **Chosen models.** For all players: logistic regression on ratings + match history (`C` = 0.1, no
 class weights, skills reduced to 3 principal components). For young players: gradient boosting
@@ -326,16 +325,16 @@ difference to EA is paired: both lists are scored on the same resampled players.
 | 2014 | List | Precision@10% | Recall@10% | Average precision |
 |---|---|---:|---:|---:|
 | All players (3,629; 489 breakouts; watch 362) | Our model | **46.7%** [41.2, 51.7] | 34.6% | 0.406 |
-| | EA's gap | 37.0% [32.3, 42.3] | 27.4% | 0.294 |
+| | EA's gap | 37.3% [32.0, 42.0] | 27.6% | 0.294 |
 | | Random | 13.5% | 10.0% | 0.135 |
 | Young players (1,380; 332 breakouts; watch 138) | Our model | **55.1%** [47.1, 64.5] | 22.9% | 0.486 |
-| | EA's gap | 45.7% [37.7, 54.3] | 19.0% | 0.349 |
+| | EA's gap | 46.4% [38.4, 54.3] | 19.3% | 0.349 |
 | | Random | 24.1% | 10.0% | 0.241 |
 
-Our model beats EA's list by **+9.7 points** [4.1, 14.4] for all players and **+9.4 points**
-[1.4, 18.8] for young players. On validation the gap was bigger (+16.7 and +16.0 points). The 2014
-gap is smaller mainly because the validation mean is pulled up by 2011 and 2012 (+24.9 and +17.9
-points for all players). In 2013 the gap was already only +7.1, so 2014 (+9.7) is in line with the
+Our model beats EA's list by **+9.4 points** [4.1, 14.4] for all players and **+8.7 points**
+[0.7, 18.1] for young players. On validation the gap was bigger (+15.2 and +16.2 points). The 2014
+gap is smaller mainly because the validation mean is pulled up by 2011 and 2012 (+22.2 and +17.9
+points for all players). In 2013 the gap was already only +5.5, so 2014 (+9.4) is in line with the
 latest validation year. We also chose the models on the validation years, so those scores are a
 bit optimistic, and 2014 is only one season. The model beat EA in every year and at every budget from 1% to 30%,
 so 10% is not a lucky choice (`figures/precision_by_budget_2014.png`).
@@ -351,7 +350,7 @@ Precision@10% for the chosen model (Figure 10):
 
 | | All: validation | All: 2014 | Young: validation | Young: 2014 |
 |---|---:|---:|---:|---:|
-| Ratings without potential, minus EA's gap | +11.5 [8.5, 14.5] | +5.2 [0.3, 10.5] | +8.7 [3.0, 14.4] | +3.6 [−6.5, 14.5] |
+| Ratings without potential, minus EA's gap | +10.1 [7.0, 13.1] | +5.0 [0.3, 10.5] | +8.9 [3.0, 14.2] | +2.9 [−7.2, 13.0] |
 | Adding potential | +0.2 [−1.5, 1.3] | +1.7 [−1.4, 3.0] | +0.5 [−2.8, 3.5] | 0.0 [−6.5, 5.1] |
 | Adding match history | +5.0 [2.9, 7.4] | +2.8 [−1.1, 6.9] | +6.8 [2.5, 10.8] | +5.8 [−0.7, 13.8] |
 
@@ -365,7 +364,7 @@ adds what EA's own potential misses in validation (in 2014 the precision interva
 As a check that does not use EA at all, we counted league starts in 2014/15 (players who left these leagues count as 0). After adjusting for last
 season's starts, age and rating, the players on our list started about as many matches as similar
 players (+0.1 [−1.1, +1.4]; young +1.1 [−0.9, +3.2]), while EA's picks started a bit fewer (−1.4
-[−2.7, −0.2]; young −0.4 [−2.4, +1.6]). This is weak evidence. It suggests the model is not just
+[−2.6, −0.2]; young −0.5 [−2.5, +1.4]). This is weak evidence. It suggests the model is not just
 following EA's own re-rating habits, but it does not show that our players really got better on the pitch.
 
 ### Sensitivity checks
@@ -378,11 +377,11 @@ We rebuilt the labels in other ways and reran the chosen models through all fold
 
 | Label | Breakout rate 2014 | Model minus EA, all players | Model minus EA, young |
 |---|---:|---:|---:|
-| Main analysis | 13.5% | +9.7 [4.1, 14.4] | +9.4 [1.4, 18.8] |
-| Highest rating in the next year instead of the last | 14.9% | +7.7 [3.0, 13.3] | +7.2 [−0.7, 17.4] |
-| Drop rows with ratings less than 180 days apart | 14.1% | +9.8 [4.2, 14.9] | +12.4 [0.8, 20.2] |
-| Median + 2 instead of + 3 | 21.8% | +8.6 [2.8, 13.8] | +9.4 [2.2, 20.3] |
-| Median + 4 instead of + 3 | 8.0% | +7.2 [2.5, 12.2] | +9.4 [0.7, 18.1] |
+| Main analysis | 13.5% | +9.4 [4.1, 14.4] | +8.7 [0.7, 18.1] |
+| Highest rating in the next year instead of the last | 14.9% | +7.5 [3.0, 13.3] | +6.5 [−1.4, 16.7] |
+| Drop rows with ratings less than 180 days apart | 14.1% | +9.2 [4.2, 14.6] | +10.9 [0.8, 19.4] |
+| Median + 2 instead of + 3 | 21.8% | +7.7 [3.0, 13.3] | +10.1 [2.2, 20.3] |
+| Median + 4 instead of + 3 | 8.0% | +7.2 [2.5, 11.9] | +8.7 [0.7, 18.1] |
 
 The model beats EA in every case. Only one interval includes 0 (young players with the highest-rating
 label). So the model's lead stays positive under all four other definitions we tried.
@@ -399,17 +398,17 @@ On 1 August 2014 a scout follows 362 players (10% of all starters; Figure 12):
 | List | Breakouts found |
 |---|---|
 | Our model | **169** [149, 187] |
-| EA's potential gap | 134 [117, 153] |
+| EA's potential gap | 135 [116, 152] |
 | Random list | about 49 (95% of random lists find 37–61) |
 
-That is 35 more breakouts than EA's list for the same effort, and about 3.5 times a random list. For
-young players (138 watched) the numbers are 76, 63 and 33.
+That is 34 more breakouts than EA's list for the same effort, and about 3.5 times a random list. For
+young players (138 watched) the numbers are 76, 64 and 33.
 
-The two lists share 182 of their 362 players (`figures/watchlist_overlap_2014.png`), and half of those shared players break out. The 180
-players only our model picks break out 42% of the time, while the 180 only EA picks break out 23% of
+The two lists share 185 of their 362 players (`figures/watchlist_overlap_2014.png`), and half of those shared players break out. The 177
+players only our model picks break out 42% of the time, while the 177 only EA picks break out 23% of
 the time. So our model mainly replaces EA's weakest picks. EA's list is very young (77% aged 21 or
 under) with big potential gaps. Ours is a little older (65% aged 21 or under), with smaller gaps,
-more starts last season (12.4 vs 10.8) and lower current ratings (61.7 vs 64.5). It also leans
+more starts last season (12.4 vs 10.7) and lower current ratings (61.7 vs 64.4). It also leans
 towards leagues where EA raises ratings more often; for example it picks 59 players from Poland, of
 whom 23 break out, while EA's list has 16.
 
@@ -440,7 +439,7 @@ whom 23 break out, while EA's list has 16.
   2014). This makes the starts and team features weaker there. Our list also leans towards Poland, and we did not test
   leaving these leagues out.
 * **One test year.** 2014 is a single season and the breakout rate changes from 11% to 26% between
-  years, so the exact precision will differ in other seasons. Our model beat EA in every year, by 6–25 points.
+  years, so the exact precision will differ in other seasons. Our model beat EA in every year, by about 6–22 points.
 * **Correlation, not causation.** The importance scores and coefficients show what the model uses,
   not what makes players improve.
 * **The budget is fixed.** We assume a scout can follow 10% of players and that every breakout is
