@@ -84,7 +84,7 @@ the formations, Y = 1 is the goalkeeper, 3 is the back line, 5–9 are midfield 
 strikers. Y = 0 only appears with X = 0 and is a placeholder, so we treat it as missing. The work-rate
 fields contain odd codes such as "None", "norm" and "_0"; we set those to missing. Belgium 2013/14
 only has 12 play-off matches between 4 clubs, so the 2014 test year has only 69 Belgian players
-instead of 240–300 in the other years. We flag this with `league_match_coverage`.
+instead of 238–298 in the other years. We flag this with `league_match_coverage`.
 
 **Types and units.** Dates are read as dates, IDs as integers, and all ratings are checked to be
 numbers between 0 and 100. Height is in centimetres (157–208) and weight in pounds (117–243); we
@@ -120,7 +120,7 @@ This part only uses 2009–2013 (18,002 rows). We did not look at the 2014 label
 these are correlations; they help rank players but do not show what causes a breakout.
 
 **The outcome.** Most ratings barely move. The breakout rate falls from 26% in 2009 to 11% in 2013,
-and young players break out about 1.7 times as often (Figure 1). Because the rate changes so much, we
+and young players break out about 1.7 times as often as all players together (Figure 1). Because the rate changes so much, we
 always compare methods within the same year.
 
 ![Figure 1](figures/01_change_distribution_and_rate_by_year.png)
@@ -137,10 +137,11 @@ positions are all around 17–18%; the 32% for "Unknown" is really Poland.
 **EA's potential gap is mostly age** (Figure 3). Age explains 41% of the variation in potential minus
 overall. Ranking players by age alone (youngest first) works slightly better than ranking by the gap
 (AUC 0.72 vs 0.70), and the gap with age taken out only reaches 0.58. Within an age group the gap
-still ranks players clearly. This is why we test a model without potential.
+still ranks players clearly up to age 29 (rank correlation 0.14–0.20), but hardly for older
+players (0.02–0.05). This is why we test a model without potential.
 
 ![Figure 3](figures/03_potential_gap_vs_age.png)
-*Figure 3. EA's potential gap against age.*
+*Figure 3. EA's potential gap against age (left) and the breakout rate by gap within age groups (right).*
 
 **Correlations** (Figure 4). The features most related to breakouts are overall rating (−0.32), age
 (−0.30), rating compared with teammates (−0.29), rank within the team (−0.28) and the potential gap
@@ -238,7 +239,7 @@ We use rolling validation: train on 2009–2010 and test on 2011, train on 2009�
 uses future information. The same player can appear in several years, but his training rows are
 always from earlier years. We pick the setting with the highest mean Precision@10% over the three
 years (Figure 7). For young players we also compared training on everyone with training on young players only,
-and we tried training on the last two years only. That lost about 1 point, so we use all earlier
+and we tried training on the last two years only. Training on two years only lost about 1 point, so we use all earlier
 years.
 
 ![Figure 7](figures/validation_precision_by_year.png)
@@ -276,7 +277,7 @@ Precision@10% instead, team context costs 17 points and overall rating 10 (all p
 
 | Feature group | All players | Young players |
 |---|---:|---:|
-| Team context (rating vs teammates, team rating, points per game) | 0.164 | 0.183 |
+| Team context (rating vs teammates, team rating, rank in team, points per game) | 0.164 | 0.183 |
 | Overall rating | 0.096 | 0.068 |
 | Playing time (starts, start share, change in starts) | 0.093 | 0.074 |
 | EA potential (potential, gap, change) | 0.079 | 0.003 |
@@ -300,8 +301,10 @@ boosting model). Holding the other features fixed, a player is more likely to br
 | plays for a club with more points per game | +0.48 | +0.21 |
 | has a bigger potential gap (read with rating and potential) | +0.44 | +0.32 |
 
-In short, the model looks for regular starters at clubs that win more points than their squad
-rating suggests, who are still rated below the players around them, so their rating has not caught up with their role yet. The skills enter as
+In short, the model looks for young, lower-rated players who already play more than similar players,
+at clubs that win more points than their squad rating suggests, and who are still rated below the
+players around them, so their rating has not caught up with their role yet. (They are not
+necessarily regular starters: on the 2014 list the median player started 9 matches.) The skills enter as
 three principal components and all have small coefficients. These are associations, not causes, and
 correlated features should be read together.
 
@@ -358,7 +361,7 @@ As a check that does not use EA at all, we counted league starts in 2014/15 (pla
 season's starts, age and rating, the players on our list started about as many matches as similar
 players (+0.1 [−1.1, +1.4]; young +1.1 [−0.9, +3.2]), while EA's picks started a bit fewer (−1.4
 [−2.7, −0.2]; young −0.4 [−2.4, +1.6]). This is weak evidence. It suggests the model is not just
-following EA's bookkeeping, but it does not show that our players really got better on the pitch.
+following EA's own re-rating habits, but it does not show that our players really got better on the pitch.
 
 ### Sensitivity checks
 
@@ -409,8 +412,8 @@ whom 23 break out, while EA's list has 16.
 
 1. Rank players with the model instead of EA's potential gap. At the same 10% budget, expect about
    47% of the list to break out (55% for young players), against 37% (46%) for EA's list.
-2. Look for regular starters at clubs that win many points for their squad's rating, who are still
-   rated below their teammates. Treat the potential gap as one input, not the main one (for young
+2. Look for young players who already get more games than similar players, at clubs that win many
+   points for their squad's rating, and who are still rated below their teammates. Treat the potential gap as one input, not the main one (for young
    players it adds almost nothing).
 3. Use the list to decide whom to watch, not whom to sign. About half of the players on it will not
    break out.
