@@ -18,7 +18,7 @@ practice a breakout means a rise of 3 points or more.
 The action is simple. Every 1 August the scouts take the top 10% of our ranking and follow those
 players. We judge a ranking by **Precision@10%**: the share of the watched players who really break
 out. We run everything twice, for all players and for young players (24 or younger on 1 August),
-because young players are the ones scouts care about most.
+because young players are the usual target of scouting.
 
 ### One data point
 
@@ -26,7 +26,7 @@ One row is one player in one year, for players who started at least one league m
 that just ended. For example, on 1 August 2011 Mark Davies had started 9 matches. His latest rating
 was 72 and his potential was 78. His latest rating in the next 12 months was 75. The change of +3
 equals the median (0) plus 3, so this row is a breakout. Everything except the later rating is known
-on 1 August.
+on 1 August (height and weight come from an undated table; see Section 3).
 
 ### How much data
 
@@ -70,8 +70,8 @@ not exist in older FIFA games, so they are missing for 199 of our 2009 rows. We 
 fill them with the median inside each training fold. The bigger problem is the line-ups: 29,257 of
 571,538 line-up slots have no player ID. All 1,516 completely missing team line-ups are from 2008/09
 in Belgium, the Netherlands, Poland, Portugal and Switzerland. Poland also has no pitch positions
-from 2008/09 to 2012/13, so 801 of the 808 rows without a position are Polish. We keep these rows,
-because dropping them would remove most of 2009 in five leagues. Instead we add
+from 2008/09 to 2012/13, so 801 of the 808 rows without a position are Polish. We keep the rows from
+clubs with missing line-ups, because dropping them would remove most of 2009 in five leagues. Instead we add
 `club_lineup_coverage` (the share of the club's line-up slots that have an ID) and `position_missing`.
 
 **Duplicates.** There are no duplicate matches and no duplicate player IDs. 375 players share their
@@ -93,7 +93,7 @@ convert weight to kilograms. Age is in completed years on 1 August.
 **Unusual values.** Goals range from 0 to 10 and BMI from 17.6 to 30.9, which are normal, so we do
 not remove any players. We do remove 21 rating records that are isolated spikes: at least 8 points
 away from both neighbouring records while the neighbours agree (for example 53, 53, 44, 54). These
-are typing errors. A spike is judged against the records on both sides, so for a record just before
+are almost certainly data-entry errors. A spike is judged against the records on both sides, so for a record just before
 1 August the neighbour after it is a later record. Only one row uses a later record in this way (in
 2013, a validation year): it changes that row's current rating and its label. No 2014 row is affected. We keep 1,071 records where potential is
 below overall and 385 rows where the rating changed by 10 or more points, because those are EA's own
@@ -167,12 +167,12 @@ weight, which come from the undated Player table.
 | `rating_change_in_window` | change within the last 12 months | small positive effect |
 | `potential_change_prev_year` | the same for potential | weak |
 | `prev_starts`, `starts_change` | starts last season, and the change | more starts than before → more breakouts |
-| `team_mean_rating`, `team_rating_rank_pct` | team's average rating, player's rank in it | low rank in his own team → more breakouts |
+| `team_mean_rating`, `team_rating_rank_pct` | team's average rating, player's rank in it | low rank in his own team, and a weaker team → more breakouts |
 | height, weight, foot, work rates | player table and EA tags | no effect on their own |
 | `club_lineup_coverage` | share of the club's line-up slots with an ID | data quality |
 
 We built two more features, the number of rating updates in the last year and the days since the
-last update, but dropped them. EA switched from about two updates a year to many more (a median of 4–5) in 2013,
+last update, but dropped them. EA switched from about two updates a year to many more (a median of 4 in 2013 and 5 in 2014),
 so these columns mostly tell you the year, not anything about the player.
 
 **A quick check of the groups** (Figure 6). With two simple, untuned models on 2011–2013, EA's gap
@@ -186,7 +186,8 @@ rating history or body/foot/work rate moves the result by about 2 points or less
 ![Figure 6](figures/08_feature_group_screening.png)
 *Figure 6. Quick check of the feature groups (untuned models, 2011–2013). Labels use the code names:
 `ea_gap_only` = EA's gap, `rating_no_potential` = ratings without potential, `rating_only` = ratings
-with potential, `combined` = ratings + match history; "−" and "+" remove or add one group.*
+with potential, `combined` = ratings + match history, `gap_plus_age` = EA's gap plus age; "−" and "+"
+remove or add one group.*
 
 **Feature sets.** We compare four sets: EA's gap alone (1 column), ratings without potential (44),
 ratings with potential (47), and ratings plus match history (58).
@@ -270,8 +271,8 @@ family is close to a tie. The choice of features is the clear result.
 *Figure 8. Permutation importance of feature groups (drop in average precision).*
 
 **Permutation importance** (Figure 8). We shuffle one group of related columns at a time and measure how much
-average precision drops, averaged over the three validation years. (The slides show the same
-result as the drop in Precision@10%: 17 points for team context, 10 for overall rating.)
+average precision drops, averaged over the three validation years. Measured as the drop in
+Precision@10% instead, team context costs 17 points and overall rating 10 (all players).
 
 | Feature group | All players | Young players |
 |---|---:|---:|
@@ -346,13 +347,14 @@ Precision@10% for the chosen model (Figure 10):
 | Adding potential | +0.2 [−1.5, 1.3] | +1.7 [−1.4, 3.0] | +0.5 [−2.8, 3.5] | 0.0 [−6.5, 5.1] |
 | Adding match history | +5.0 [2.9, 7.4] | +2.8 [−1.1, 6.9] | +6.8 [2.5, 10.8] | +5.8 [−0.7, 13.8] |
 
-Without potential, the rating features alone (overall rating, skills, rating history, age, body and
-league) already beat EA's list in validation and for all players in 2014; for young players in 2014
+Without potential, the rating features alone (overall rating, skills, rating history, age, body, foot,
+work rates and league) already beat EA's list in validation and for all players in 2014; for young players in 2014
 the interval includes 0. Adding
 potential changes almost nothing, because age and current rating already hold most of its
-information. Match history is the information that does not come from EA.
+information. Match history (starts, points per game, and how the player's rating compares with his teammates')
+adds what EA's own potential misses.
 
-As a check that does not use EA at all, we counted league starts in 2014/15. After adjusting for last
+As a check that does not use EA at all, we counted league starts in 2014/15 (players who left these leagues count as 0). After adjusting for last
 season's starts, age and rating, the players on our list started about as many matches as similar
 players (+0.1 [−1.1, +1.4]; young +1.1 [−0.9, +3.2]), while EA's picks started a bit fewer (−1.4
 [−2.7, −0.2]; young −0.4 [−2.4, +1.6]). This is weak evidence. It suggests the model is not just
@@ -375,7 +377,7 @@ We rebuilt the labels in other ways and reran the chosen models through all fold
 | Median + 4 instead of + 3 | 8.0% | +7.2 [2.5, 12.2] | +9.4 [0.7, 18.1] |
 
 The model beats EA in every case. Only one interval includes 0 (young players with the highest-rating
-label). So the result does not depend on how exactly we define a breakout.
+label). So the result holds under all four other definitions we tried.
 
 ## 6. Results and conclusions
 
@@ -407,8 +409,9 @@ whom 23 break out, while EA's list has 16.
 
 1. Rank players with the model instead of EA's potential gap. At the same 10% budget, expect about
    47% of the list to break out (55% for young players), against 37% (46%) for EA's list.
-2. Look for regular starters at good clubs who are still rated below their teammates. Use the
-   potential gap only as a tie-breaker.
+2. Look for regular starters at clubs that win many points for their squad's rating, who are still
+   rated below their teammates. Treat the potential gap as one input, not the main one (for young
+   players it adds almost nothing).
 3. Use the list to decide whom to watch, not whom to sign. About half of the players on it will not
    break out.
 4. Retrain the model every summer on all finished seasons.
@@ -424,8 +427,9 @@ whom 23 break out, while EA's list has 16.
 * **Small data issues.** Height and weight come from an undated table, so they may have been
   recorded after some cohort years (they carry almost no weight in the model). The spike cleaning
   looks at the next record for one 2013 row, as explained in Section 2.
-* **Missing line-ups** in Poland, Belgium and 2008/09 make the starts and team features weaker there,
-  and Belgium has only 69 players in 2014. Our list also leans towards Poland, and we did not test
+* **Missing line-ups and positions.** Line-ups are missing in 2008/09 in five leagues, Poland has no
+  pitch positions until 2012/13, and Belgium's 2013/14 season has only 12 matches (69 players in
+  2014). This makes the starts and team features weaker there. Our list also leans towards Poland, and we did not test
   leaving these leagues out.
 * **One test year.** 2014 is a single season and the breakout rate changes from 11% to 26% between
   years, so the exact precision will differ in other seasons. Our model beat EA in every year, by 6–25 points.

@@ -601,9 +601,11 @@ def plot_overlap(summ):
         ax.grid(axis="y", visible=False)
     fig.legend(handles=[Patch(color=COLORS["both"], label="on both lists: breakout"),
                         Patch(color=COLORS["both"], alpha=.35, label="on both lists: no breakout"),
-                        Patch(color=COLORS["model"], label="list-specific pick: breakout"),
-                        Patch(color=COLORS["model"], alpha=.35, label="list-specific pick: no breakout")],
-               loc="lower center", ncol=4, fontsize=8.5, bbox_to_anchor=(0.5, -0.08))
+                        Patch(color=COLORS["model"], label="only on our list: breakout"),
+                        Patch(color=COLORS["model"], alpha=.35, label="only on our list: no breakout"),
+                        Patch(color=COLORS["ea"], label="only on EA's list: breakout"),
+                        Patch(color=COLORS["ea"], alpha=.35, label="only on EA's list: no breakout")],
+               loc="lower center", ncol=3, fontsize=8.5, bbox_to_anchor=(0.5, -0.14))
     fig.tight_layout()
     return fig
 
@@ -641,7 +643,7 @@ def plot_feature_sets(boot, selection):
                             label=lab if i == 0 else None)
         prev = d[(d.period == "test_2014") & (d.model == "random")].estimate.iloc[0]
         ax.axvline(100 * prev, color=COLORS["random"], ls="--", lw=1)
-        ax.text(100 * prev, -0.45, " random list, 2014", fontsize=8.5, va="center")
+        ax.text(100 * prev + 1, 1.5, "random list, 2014", fontsize=8.5, va="center", rotation=90, color=COLORS["random"])
         ax.set_yticks(range(len(SETS))[::-1], [labels[f] for f in SETS])
         ax.set(xlim=(0, 85), xlabel="Precision@10% (%), 95% player-bootstrap CI")
         ax.set_title(f"{NAMES[c]} - {MODEL_NAMES[s['model']]}")
