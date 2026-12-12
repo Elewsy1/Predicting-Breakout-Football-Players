@@ -1,6 +1,6 @@
 """Step 3 - modelling: rolling-year model selection and the final 2014 scores.
 
-Run: python -m src.modelling   (about 2–3 min; writes tables/ and predictions/)
+Run: python -m src.modelling   (about 2–12 min; writes tables/ and predictions/)
 The 2014 test year is only scored here; its metrics are computed in src.evaluation.
 """
 from __future__ import annotations

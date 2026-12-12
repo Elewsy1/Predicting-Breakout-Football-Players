@@ -439,7 +439,7 @@ whom 23 break out, while EA's list has 16.
   2014). This makes the starts and team features weaker there. Our list also leans towards Poland, and we did not test
   leaving these leagues out.
 * **One test year.** 2014 is a single season and the breakout rate changes from 11% to 26% between
-  years, so the exact precision will differ in other seasons. Our model beat EA in every year, by about 6–22 points.
+  years, so the exact precision will differ in other seasons. Our model beat EA in every year, by 5.5–22 points.
 * **Correlation, not causation.** The importance scores and coefficients show what the model uses,
   not what makes players improve.
 * **The budget is fixed.** We assume a scout can follow 10% of players and that every breakout is
