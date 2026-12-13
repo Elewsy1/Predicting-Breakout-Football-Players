@@ -76,8 +76,8 @@ and says nothing about what causes a breakout.
 The breakout rate falls from 26% in 2009 to 11% in 2013, so we always compare methods within the same
 year. **Age and current rating matter most** (Figure 1). Players aged 20 or under broke out 48% of
 the time, against 6% at 30–34; players rated below 60 broke out 61% of the time, against 3% for
-those rated 80 or more. League rates range from 11% (England) to 32% (Poland). Position hardly
-matters.
+those rated 80 or more. League rates range from 11% (England) to 32% (Poland). Known positions
+are all at 17–18%; the 32% for "Unknown" is really Poland, which has no pitch positions before 2012/13.
 
 ![Figure 1](figures/02_breakout_rate_by_group.png)
 *Figure 1. Breakout rate by age, current rating, league and position (2009–2013).*
