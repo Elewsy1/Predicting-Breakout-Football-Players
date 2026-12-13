@@ -339,6 +339,12 @@ latest validation year. We also chose the models on the validation years, so tho
 bit optimistic, and 2014 is only one season. The model beat EA in every year and at every budget from 1% to 30%,
 so 10% is not a lucky choice (`figures/precision_by_budget_2014.png`).
 
+**Type I errors.** Here a Type I error is a false alarm: a player on the list who does not break out.
+Because the list size is fixed, every extra hit is one false alarm fewer. For all players our list
+has 193 false alarms, against 227 for EA's list and about 313 for a random list. As a share of all
+players who did not break out (the false positive rate), that is 6.1%, 7.2% and 10.0%. For young
+players the numbers are 62, 74 and about 105 (5.9%, 7.1% and 10.0%).
+
 ### Does the model just copy EA's potential?
 
 EA's potential is EA's own guess about growth, and our label is also an EA rating. If our advantage
